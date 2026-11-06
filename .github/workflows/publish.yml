@@ -3,9 +3,14 @@ name: Publish
 # Tests, publishes and releases Timestamp Copy, see publish.sh. Run it from the
 # Actions tab ("Run workflow"):
 #
-# - The version is computed from the latest v3.x.y tag: master gives the
-#   next release (3.0.1), other branches the next preview (3.0.1-preview.1).
-#   Bump Type picks the part that is increased; Version overrides it all.
+# - The version is computed from the latest tag of the current major
+#   (v3.x.y until there is a v4 tag; Base Ver picks another): master gives
+#   the next release (3.0.1), other branches the next preview
+#   (3.0.1-preview.1). Bump Type picks the part that is increased; while a
+#   preview is open, a bump past it starts a new version and one it covers
+#   continues it (after 3.0.0 and 3.0.1-preview.2, minor gives 3.1.0 or
+#   3.1.0-preview.1, patch 3.0.1 or 3.0.1-preview.3). Version overrides it
+#   all.
 # - The executables are published on Windows, since Native AOT compiles
 #   for the OS it runs on and the tests need it, and the zip is checked to
 #   hold the version it is named after by running the published tscp.exe -v.
@@ -42,7 +47,7 @@ on:
         default: 'auto'
         type: string
       bump_type:
-        description: 'Bump Type (ignored when version is explicit)'
+        description: 'Bump Type (ignored when version is explicit; continues an open preview it does not pass)'
         required: false
         default: 'patch'
         type: choice
@@ -51,9 +56,9 @@ on:
           - minor
           - patch
       base_ver:
-        description: 'Major version stream (tags outside this major are ignored)'
+        description: 'Major version stream (leave empty or "auto" for the major of the latest tag, at least 3)'
         required: false
-        default: '3'
+        default: 'auto'
         type: string
       preview:
         description: 'Preview release (auto = follows branch: non-master → true, master → false)'
@@ -164,7 +169,7 @@ jobs:
         if: ${{ inputs.package }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: TimestampCopy-${{ env.VERSION }}
+          name: TimestampCopy_v${{ env.VERSION }}
           path: release/*
           if-no-files-found: error
 
@@ -194,7 +199,7 @@ jobs:
       - name: Download All Artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: TimestampCopy-${{ needs.build.outputs.version }}
+          name: TimestampCopy_v${{ needs.build.outputs.version }}
           path: release
 
       - name: Git Tag
