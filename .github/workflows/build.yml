@@ -1,10 +1,12 @@
 name: Build
 
 # Runs the tests and publishes both executables for every push and pull
-# request, the same way step 1 of the Publish workflow does (see publish.yml).
-# Publishing compiles both with Native AOT, and TreatWarningsAsErrors turns
-# its warnings into errors, so this also checks that AOT keeps what the app
-# needs.
+# request that changes the code or its build, see paths below; changes to the
+# docs alone don't run it. "Run workflow" on the Actions tab runs it on any
+# branch. It does both the same way step 1 of the Publish workflow does (see
+# publish.yml). Publishing compiles both with Native AOT, and
+# TreatWarningsAsErrors turns its warnings into errors, so this also checks
+# that AOT keeps what the app needs.
 #
 # The published executables are then measured (size, startup time) and
 # smoke-tested: every action against real files, and install/uninstall against
@@ -17,7 +19,18 @@ name: Build
 on:
   push:
     branches: ['**']
+    # The inputs of the build: only a change to one of them starts a run.
+    # Add a new one here, e.g. a global.json, Directory.Packages.props or
+    # NuGet.config at the root.
+    paths: &build-inputs
+      - 'src/**'
+      - 'tests/**'
+      - '*.slnx'
+      - 'tscp.ico'
+      - 'publish.sh'
+      - '.github/workflows/build.yml'
   pull_request:
+    paths: *build-inputs
   workflow_dispatch:
 
 permissions:
