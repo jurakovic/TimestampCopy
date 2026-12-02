@@ -4,7 +4,11 @@ namespace TimestampCopy.Core;
 
 public static class Constants
 {
+	// Homepage is the repository, which the help names. Website is the documentation, the
+	// README as a GitHub Pages site, which the install form's Help opens.
 	public const string Homepage = "https://github.com/jurakovic/TimestampCopy";
+
+	public const string Website = "https://jurakovic.github.io/TimestampCopy/";
 
 	// The <Version> of the build: the default in src/Directory.Build.props, or the one
 	// publish.sh passes with -p:Version, which the release pipeline computes from the git tags.

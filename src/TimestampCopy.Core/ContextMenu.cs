@@ -92,11 +92,54 @@ public static class ContextMenu
 			: $"\"{Constants.ExePath}\" -m {mode} {flag}{argument}";
 	}
 
-	private static void GuardAdministrator()
+	/// <summary>
+	/// Where the installed context menu points, read from the command of its Copy item for files,
+	/// which every user can read; null when it isn't installed.
+	/// </summary>
+	public static Installation? Installed()
+	{
+		using RegistryKey? command =
+			Registry.ClassesRoot.OpenSubKey($@"{RootKeys[0]}\{Items[0].Key}\command");
+
+		return InstallationOf(command?.GetValue(null) as string);
+	}
+
+	/// <summary>
+	/// Reads a command <see cref="Command"/> wrote: the quoted path of the executable comes first,
+	/// tscpw.exe in Background Mode and tscp.exe otherwise. Null for anything else.
+	/// </summary>
+	internal static Installation? InstallationOf(string? command)
+	{
+		if (command is null || !command.StartsWith('"'))
+			return null;
+
+		int end = command.IndexOf('"', 1);
+		if (end < 0)
+			return null;
+
+		string exe = command[1..end];
+		string? folder = Path.GetDirectoryName(exe);
+		if (string.IsNullOrEmpty(folder))
+			return null;
+
+		ScriptMode mode = string.Equals(Path.GetFileName(exe), "tscpw.exe",
+			StringComparison.OrdinalIgnoreCase)
+			? ScriptMode.Background
+			: ScriptMode.Standalone;
+
+		return new Installation(mode, folder);
+	}
+
+	internal static bool IsAdministrator()
 	{
 		using WindowsIdentity identity = WindowsIdentity.GetCurrent();
 
-		if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator))
+		return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+	}
+
+	private static void GuardAdministrator()
+	{
+		if (!IsAdministrator())
 			throw new GuardException("Administrator privileges required. Run as Administrator.");
 	}
 }
