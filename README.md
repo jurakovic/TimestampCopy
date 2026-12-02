@@ -1,41 +1,92 @@
+<div align="center" markdown="1">
+
+<img src="img/icon.png" width="64" alt="Timestamp Copy icon">
 
 # Timestamp Copy
 
-Timestamp Copy integrates directly into the Windows File Explorer context menu, enabling you to **copy** and **paste** file and folder timestamps with ease.
+**Copy and paste the Date Created and Date Modified of files and folders from the File Explorer context menu**
 
-This solution is especially useful when you need to preserve or replicate Date Created and Date Modified values across files or folders – ideal for organizing backups, restoring files, or syncing metadata.
+[![Release](https://img.shields.io/github/v/release/jurakovic/TimestampCopy?include_prereleases)](https://github.com/jurakovic/TimestampCopy/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/jurakovic/TimestampCopy/build.yml?branch=master)](https://github.com/jurakovic/TimestampCopy/actions/workflows/build.yml)
+[![Windows 10 or 11 x64](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)](#requirements)
+[![License: MIT](https://img.shields.io/github/license/jurakovic/TimestampCopy)](LICENCE)
 
-![ContextMenu](img/contextmenu.png)  
-<sup>(Context Menu)</sup>
+[<img src="https://img.shields.io/badge/Download-ZIP-0078D4?style=for-the-badge" height="40" alt="Download ZIP">](https://github.com/jurakovic/TimestampCopy/releases/latest)
 
-### Download
+</div>
 
-[![GitHub Release](https://img.shields.io/github/v/release/jurakovic/TimestampCopy?include_prereleases)](https://github.com/jurakovic/TimestampCopy/releases/latest)
+Timestamp Copy integrates into the context menu of Windows File Explorer and lets you **copy** the Date Created and Date Modified of a file or folder and **paste** them onto another. That preserves or replicates them across files and folders, e.g. when organizing backups, restoring files or syncing metadata. It is two native executables, with no .NET runtime or anything else to install.
 
-### Usage (Context Menu)
+## Highlights
 
-Right-click on a file or folder under the context menu and choose:
+- **Copy and paste from the context menu.** Both timestamps, or only the Date Created or the Date Modified, on files, folders and shortcuts.
+- **Check before you apply.** A paste shows the old and the new values, with the parts that change highlighted, and asks before it applies them.
+- **Undo** puts back what the last paste replaced, and Undo again puts the pasted values back.
+- **Background Mode** runs without a window: no output, no question, only a message box when something goes wrong.
+- **Native and fast.** It starts in about 60 ms, with no .NET runtime and no PowerShell execution policy to change.
+- **A command line** for scripts, with a quiet mode, a switch that skips the question, and exit codes.
 
-- `Copy` – to copy the selected file or folder's Date Created and Date Modified timestamps to a clipboard.
+## Screenshots
 
-Right-click on another file or folder and choose:
+The context menu
 
-- `Paste` – to apply previously copied timestamps.
-- `Paste "Date Created"` – to apply only the Date Created.
-- `Paste "Date Modified"` – to apply only the Date Modified.
+![Context menu](img/contextmenu.png)
 
-Right-click on the same (or any other) file or folder and choose:
+Copy
 
-- `Undo` – to restore the previously overwritten timestamp(s).
+![Copy](img/copy.png)
 
-### Requirements
+Paste
+
+![Paste](img/paste.png)
+
+## Features
+
+### Copy and paste
+
+Right-click a file, a folder or a shortcut and open *Timestamp Copy*:
+
+- **Copy** copies its Date Created and Date Modified. The window shows its path and the two timestamps.
+- **Paste** applies both copied timestamps to it.
+- **Paste "Date Created"** applies only the copied Date Created; its Date Modified stays as it is.
+- **Paste "Date Modified"** applies only the copied Date Modified; its Date Created stays as it is.
+- **Undo** restores the timestamps the last paste replaced, see [Undo](#undo).
+
+A paste shows the path, then for each timestamp its current value (old) and the value it gets (new), with the parts that change in green, and asks `Apply changes? (y/N)`. Only `y` applies them; anything else cancels, and nothing changes.
+
+- The copied timestamps stay until the next *Copy*, so they can be pasted onto several files or folders, one after another.
+- A shortcut is a file of its own: *Copy* and *Paste* on a shortcut use the timestamps of the shortcut, not of the file or folder it points to.
+
+### Undo
+
+- *Undo* is in the menu of every file and folder, but it always restores the one that was last pasted to (or undone), whichever one you right-click.
+- It shows the old and new values and asks, as a paste does, and puts back the timestamps that file or folder had before the paste.
+- *Undo* again puts the pasted values back, so choosing *Undo* repeatedly flips the same file or folder between its old and new timestamps.
+- Only an applied paste can be undone: a canceled paste leaves *Undo* as it was.
+- If the file or folder was moved or deleted since, *Undo* says that its path does not exist.
+
+### Standalone and Background Mode
+
+The mode is chosen when the context menu entries are installed, see [Installation](#installation), and installing again in the other mode switches to it.
+
+- **Standalone**, the default: each click opens a terminal window that shows the output, asks before it applies a paste, and stays open until you press a key.
+- **Background**: no window at all. Pastes are applied without asking, and an error, e.g. a path that doesn't exist or nothing copied yet, is shown in a message box.
+
+### Copied timestamps
+
+- The copied timestamps are kept in the folder `%LOCALAPPDATA%\TimestampCopy`, not on the Windows clipboard: copying text or files in the meantime doesn't replace them, and they are still there after a restart. So is what *Undo* restores.
+- Uninstalling the context menu entries removes them.
+- When they are missing or damaged, a paste stops with a message to copy new timestamps, and *Undo* with one to paste again.
+- Timestamps copied with the 2.x releases are still there after upgrading to 3.x.
+
+## Requirements
 
 - Windows 10/11 (x64)
 - Administrator privileges (required for installation only)
 
 There is nothing else to install. The executables are native – no .NET runtime, and no PowerShell execution policy to change.
 
-### Installation
+## Installation
 
 1. Download `TimestampCopy_v<version>_win-x64.zip` from the [latest release](https://github.com/jurakovic/TimestampCopy/releases/latest).
 2. Unzip it somewhere permanent. The installer registers the path you unzipped it to, so pick a location you will not move afterwards. Keep `tscp.exe` and `tscpw.exe` together – Background Mode runs `tscpw.exe` from the same folder.
@@ -61,9 +112,13 @@ tscp.exe -u
 
 To move the installation elsewhere, run `tscp.exe -u`, move the folder, then run `tscp.exe -i` again from the new location.
 
-### Usage (CLI)
+- Releases marked as pre-release are previews of the next version.
+- `checksums.txt` in each release has the SHA-256 checksum of the zip.
+- Every run of the [Build](https://github.com/jurakovic/TimestampCopy/actions/workflows/build.yml) workflow has both executables of that commit under *Artifacts*, as `TimestampCopy_v<version>_win-x64`. Its version is the next release with the run number, e.g. `3.0.0-build.42`.
 
-The tool is made to be run from the context menu, but it can also be run directly from the command line.
+## Command line
+
+Timestamp Copy is made to be run from the context menu, but it can also be run directly from the command line.
 
 Parameters:
 ```text
@@ -82,7 +137,7 @@ Parameters:
 *none*                           Show the install/uninstall menu.
 ```
 
-Parameters are case-insensitive and also accept their long form (`-Copy` as well as `-c`).
+Parameters are case-insensitive and also accept their long form (`-Copy` as well as `-c`). They can start with `/` as well (`/c`), and `-?` also prints the help.
 
 Some examples:
 ```text
@@ -108,7 +163,15 @@ tscp.exe -pm "D:\Bar.txt"
 tscp.exe -z
 ```
 
-Exit codes are `0` on success, `1` when an operation was refused (path missing, clipboard empty or corrupted, not running as Administrator), and `2` for a request the executable does not handle.
+Run from a terminal, it prints to that terminal and doesn't wait for a key at the end:
+
+- `-q` suppresses all output messages, but a paste still asks for confirmation.
+- `-y` shows the output messages, but applies a paste without asking, as if you had answered `y`.
+- `-q -y` together show nothing and ask nothing; check the exit code.
+
+Exit codes are `0` on success, also when a paste is canceled at the question, `1` when an operation was refused (path missing, clipboard empty or corrupted, not running as Administrator), failed (e.g. the timestamps could not be written) or the parameters were invalid, and `2` for a request the executable does not handle.
+
+`tscpw.exe`, the executable of Background Mode, takes the same parameters, but runs only the five actions (`-c`, `-p`, `-pc`, `-pm` and `-z`): it prints nothing, applies without asking and shows errors in a message box. Asked for help, the version, an installation or uninstallation, or for no action at all, it shows a message box that this is not available in Background Mode and exits with `2`.
 
 It can also be run without any argument, which will show the install/uninstall menu:
 
@@ -125,109 +188,12 @@ Timestamp Copy (3.0.0)
 Choose option:
 ```
 
-### Implementation Details
+## Limitations
 
-#### Operations
+- This tool is designed to work with **only one selected file or folder at a time**. While it does appear in the context menu when multiple items are selected, it will be executed **independently for each item**. This can lead to unexpected behavior. For accurate and predictable results, always use it with a single selection.
+- Timestamps are copied to the second, so a pasted timestamp can be up to a second earlier than the one it was copied from.
 
-Five main operations are implemented:
-
-**`Copy`**
-- Copies the Date Created and Date Modified timestamps of a specified file or folder to the clipboard.
-- It will output the specified file or folder's path and the copied timestamps.
-
-**`Paste`**
-- Applies the copied timestamps to a specified file or folder.
-- It will output the specified file or folder's path and the current ("old") and copied ("new") timestamps.
-- It will ask for confirmation before applying the changes.
-
-**`Paste "Date Created"`**
-- Applies only the copied Date Created timestamp to a specified file or folder.
-- The rest of the logic is the same as for the `Paste` operation.
-
-**`Paste "Date Modified"`**
-- Applies only the copied Date Modified timestamp to a specified file or folder.
-- The rest of the logic is the same as for the `Paste` operation.
-
-**`Undo`**
-- Restores the previous timestamps of the last modified file or folder.
-- It is avaliable on all files and folders, but it will only restore the timestamps for the file or folder that was last used in the `Paste` (or `Undo`) operation.
-- Each `Paste` operation, before overwriting timestamps with the previously copied ("new") ones, stores the specified file or folder's path and the current ("old") timestamps to an "undo-clipboard". (More details below.)
-- The `Undo` itself then does the same as the `Paste` operation – it stores the restored file or folder's path and the current timestamps to a temporary location. If you again choose `Undo`, it will restore the timestamps back to the "new" values.
-- That means if you choose `Undo` repeatedly, it will for the same file or folder rotate the timestamps between the "old" and "new" values.
-
-#### Executables
-
-The release contains two executables, each a single native file.
-
-- **`tscp.exe`** – a console application. It handles installation and every operation run from a terminal or in Standalone Mode.
-- **`tscpw.exe`** – the same operations with no console at all, used by Background Mode.
-
-Two of them rather than one because whether a program gets a console window is fixed when it is built, not when it is run. A console program launched from Explorer has its window created before any of its own code runs, so a single executable could not avoid the flash. This is the same reason Windows ships both `python.exe` and `pythonw.exe`.
-
-#### Modes
-
-There are three modes, and each defines slightly different behavior. The mode is determined by the way the program is executed. There is a parameter for it, but it is not meant to be set by the user – the default is *Terminal*, and installation sets the mode for the context menu entries based on which install option you chose.
-
-***`Terminal`***
-- Running from an existing terminal uses that window to display output messages.
-- It won't use *Pause* at the end of the operation, because the terminal will stay open anyway and you will see all messages.
-- If `-q` option is used, it will suppress all output messages, but it will still show the confirmation prompt.
-- If `-y` option is used, it will show output messages, but it will suppress the confirmation prompt and will automatically proceed with the operation as if the user has confirmed prompt.
-- If both `-q` and `-y` options are used, it will suppress both output messages and the confirmation prompt and will automatically proceed with the operation as if the user has confirmed prompt.
-
-***`Standalone`***
-- This is the default mode for context menu integration.
-- Each operation will run in a new terminal window.
-- It will use *Pause* at the end of the operation to prevent automatically closing the window, so you can see the output messages.
-- The window will close after pressing any key.
-- No `-q` or `-y` options are used, so output messages and the confirmation prompt are shown.
-
-***`Background`***
-- This is an alternative option for context menu integration, and it runs `tscpw.exe`.
-- It runs without a terminal window.
-- There are no output messages or confirmation prompts, it will automatically proceed with the operation as if the user has confirmed prompt.
-- If there were any errors, error message will be shown in a *MessageBox*.
-
-#### Clipboard
-
-As a "clipboard" two files in the `%LOCALAPPDATA%\TimestampCopy` folder are used.
-- `clip` – stores the copied timestamps
-- `clip-undo` – stores the data for the `Undo` operation
-
-File contents are Base64 encoded to avoid manipulation to ensure that the data is stored in a consistent format.  
-If the contents are not in the expected format, an error message is shown and the operation is aborted.
-
-### Building from Source
-
-Requires Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download), the Visual Studio *Desktop development with C++* workload (Native AOT links with its tools) and Git Bash.
-
-```bash
-./publish.sh publish
-```
-
-This runs the tests, then publishes both executables into `publish/win-x64` with Native AOT. `./publish.sh package` then zips them into `release/`, which needs `zip` on the `PATH`. Run `./publish.sh -h` for all options.
-
-Releases are made with the [Publish](.github/workflows/publish.yml) workflow, run from the *Actions* tab. It computes the version from the latest tag of the current major, `v3.x.y` until there is a `v4` tag (the next release from `master`, the next preview from any other branch), runs the same three steps, tags the commit it built and publishes the zip and its checksum as a GitHub release. While a preview is open, a *Bump Type* past it starts a new version and one it covers continues it: after `3.0.0` and `3.0.1-preview.2`, minor gives `3.1.0` (or `3.1.0-preview.1` from a branch) and patch `3.0.1` (or `3.0.1-preview.3`). Every run of the [Build](.github/workflows/build.yml) workflow uploads both executables as well, versioned `<next release>-build.<run number>` (e.g. `3.0.0-build.42`).
-
-### Screenshots
-
-Copy  
-![Copy](img/copy.png)
-
-Paste  
-![Copy](img/paste.png)
-
-### Limitation
-
-This tool is designed to work with **only one selected file or folder at a time**. While it does appear in the context menu when multiple items are selected, it will be executed **independently for each item**. This can lead to unexpected behavior. For accurate and predictable results, always use it with a single selection.
-
-### Disclaimer
-
-This tool is provided **as-is**, without any warranties or guarantees of fitness for a particular purpose. While it should work reliably in most cases, use it at your own risk.  
-
----
-
-#### Old Versions
+## Old versions
 
 | Release | Source | Description |
 | --- | --- | --- |
@@ -236,6 +202,12 @@ This tool is provided **as-is**, without any warranties or guarantees of fitness
 | [2.0.0](https://github.com/jurakovic/TimestampCopy/releases/tag/v2.0.0) | [2.0.0](https://github.com/jurakovic/TimestampCopy/tree/v2.0.0) | Complete rewrite of the original Bash script in native PowerShell syntax. |
 | [2.1.0](https://github.com/jurakovic/TimestampCopy/releases/tag/v2.1.0) | [2.1.0](https://github.com/jurakovic/TimestampCopy/tree/v2.1.0) | Final PowerShell release. [`TimestampCopy.ps1`](https://github.com/jurakovic/TimestampCopy/blob/v2.1.0/TimestampCopy.ps1) added CLI parameters for all actions and the three script modes. Superseded by 3.0.0, which does the same work as a native executable and starts in about 60 ms instead of about 1300 ms. |
 
----
+## Documentation
 
-### [References](./REFERENCES.md)
+[INTERNALS.md](INTERNALS.md): building Timestamp Copy from source, how it works, the context menu entries in the registry, the clipboard files, the tests and releasing.
+
+## License
+
+Timestamp Copy is released under the MIT License, see [LICENCE](LICENCE).
+
+This tool is provided **as-is**, without any warranties or guarantees of fitness for a particular purpose. While it should work reliably in most cases, use it at your own risk.
