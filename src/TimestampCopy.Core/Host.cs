@@ -57,25 +57,26 @@ public static class Host
 				Ui.WriteLine(Constants.Version);
 				return ExitSuccess;
 			}
+		}
 
-			// Install and Uninstall do not pause on success, matching the script
-			if (args.Install)
-			{
-				ContextMenu.Install(ScriptMode.Standalone);
-				return ExitSuccess;
-			}
+		// Install and Uninstall do not pause on success, matching the script. tscpw runs them
+		// too, with its guard messages as message boxes.
+		if (args.Install)
+		{
+			ContextMenu.Install(ScriptMode.Standalone);
+			return ExitSuccess;
+		}
 
-			if (args.InstallBackgroundMode)
-			{
-				ContextMenu.Install(ScriptMode.Background);
-				return ExitSuccess;
-			}
+		if (args.InstallBackgroundMode)
+		{
+			ContextMenu.Install(ScriptMode.Background);
+			return ExitSuccess;
+		}
 
-			if (args.Uninstall)
-			{
-				ContextMenu.Uninstall();
-				return ExitSuccess;
-			}
+		if (args.Uninstall)
+		{
+			ContextMenu.Uninstall();
+			return ExitSuccess;
 		}
 
 		if (args.Copy is string copy)
@@ -112,16 +113,14 @@ public static class Host
 	}
 
 	/// <summary>
-	/// Only reachable from tscpw: everything a console can do, a console does. tscpw exists to
-	/// run the five context menu actions without a window, and nothing else.
+	/// Only reachable from tscpw, for what needs a console: the help, the version and the menu.
+	/// tscpw runs the five context menu actions and installs and uninstalls without a window,
+	/// and nothing else.
 	/// </summary>
 	private static int NotSupported(Args args, Options options, bool background)
 	{
 		string what = args switch
 		{
-			{ Install: true } => "-Install (-i)",
-			{ InstallBackgroundMode: true } => "-InstallBackgroundMode (-b)",
-			{ Uninstall: true } => "-Uninstall (-u)",
 			{ Help: true } => "-Help (-h)",
 			{ Version: true } => "-Version (-v)",
 			_ => "No action given.",

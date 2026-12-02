@@ -171,7 +171,7 @@ Run from a terminal, it prints to that terminal and doesn't wait for a key at th
 
 Exit codes are `0` on success, also when a paste is canceled at the question, `1` when an operation was refused (path missing, clipboard empty or corrupted, not running as Administrator), failed (e.g. the timestamps could not be written) or the parameters were invalid, and `2` for a request the executable does not handle.
 
-`tscpw.exe`, the executable of Background Mode, takes the same parameters, but runs only the five actions (`-c`, `-p`, `-pc`, `-pm` and `-z`): it prints nothing, applies without asking and shows errors in a message box. Asked for help, the version, an installation or uninstallation, or for no action at all, it shows a message box that this is not available in Background Mode and exits with `2`.
+`tscpw.exe`, the executable of Background Mode, takes the same parameters, but runs only the five actions (`-c`, `-p`, `-pc`, `-pm` and `-z`) and installs and uninstalls (`-i`, `-b` and `-u`): it prints nothing, applies without asking and shows errors in a message box. Asked for help, the version, or for no action at all, it shows a message box that this is not available in Background Mode and exits with `2`.
 
 It can also be run without any argument, which will show the install/uninstall menu:
 

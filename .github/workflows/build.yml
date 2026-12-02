@@ -115,6 +115,12 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "tscp.exe $args exited with $LASTEXITCODE" }
           }
 
+          # & does not wait for a windowed exe
+          function Tscpw {
+            $p = Start-Process -FilePath $tscpw -ArgumentList $args -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "tscpw.exe $args exited with $($p.ExitCode)" }
+          }
+
           function Assert-Times($item, [datetime]$created, [datetime]$modified, $what) {
             $item.Refresh()
             if ($item.CreationTime -ne $created -or $item.LastWriteTime -ne $modified) {
@@ -148,9 +154,7 @@ jobs:
           if ($LASTEXITCODE -ne 1) { throw "A missing path exited with $LASTEXITCODE instead of 1" }
           Write-Host 'OK: Guard' -ForegroundColor Green
 
-          # & does not wait for a windowed exe
-          $p = Start-Process -FilePath $tscpw -ArgumentList '-c', "`"$($target.FullName)`"" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "tscpw.exe -c exited with $($p.ExitCode)" }
+          Tscpw -c "`"$($target.FullName)`""
           Tscp -p $source.FullName -y
           Assert-Times $source '2011-12-13 14:15:16' '2002-03-04 05:06:07' 'Copy (Background)'
 
@@ -163,14 +167,24 @@ jobs:
             Write-Host "OK: $what" -ForegroundColor Green
           }
 
+          function Assert-Uninstalled($what) {
+            if (Test-Path -LiteralPath $key) { throw "${what} left the menu in place" }
+            if (Test-Path (Join-Path $env:LOCALAPPDATA 'TimestampCopy')) { throw "${what} left the clipboard in place" }
+            Write-Host "OK: $what" -ForegroundColor Green
+          }
+
           Tscp -i
           Assert-Installed "`"$tscp`" -m Standalone -c `"%1`"" 'Install'
           Tscp -b
           Assert-Installed "`"$tscpw`" -c `"%1`"" 'Install (Background Mode)'
           Tscp -u
-          if (Test-Path -LiteralPath $key) { throw 'Uninstall left the menu in place' }
-          if (Test-Path (Join-Path $env:LOCALAPPDATA 'TimestampCopy')) { throw 'Uninstall left the clipboard in place' }
-          Write-Host 'OK: Uninstall' -ForegroundColor Green
+          Assert-Uninstalled 'Uninstall'
+
+          # tscpw.exe installs and uninstalls as well, without a console
+          Tscpw -i
+          Assert-Installed "`"$tscp`" -m Standalone -c `"%1`"" 'Install (tscpw.exe)'
+          Tscpw -u
+          Assert-Uninstalled 'Uninstall (tscpw.exe)'
           exit 0
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -55,7 +55,7 @@ The "Build" workflow, `.github/workflows/build.yml`, runs the tests, publishes b
 - It runs on `windows-latest` and fetches the tags, since the version is computed from them: `<next release>-build.<run number>`, e.g. `3.0.0-build.42`, where the next release is what `publish.sh version -p false` gives, the version the Publish workflow would release from `master` next.
 - It publishes with `./publish.sh publish -v <version> -u true`, the way releases are published, so the tests run first.
 - **Measure**: the size of `publish/win-x64` and how long `tscp.exe -v` takes to start and exit, the median of 21 runs after one that warms the file cache, in the run's summary.
-- **Smoke test**: runs the published executables the way the context menu does, against files in the runner's temporary folder. With `tscp.exe`: the help; *Copy*, then, each with `-y`, *Paste*, *Undo*, *Paste "Date Created"*, *Undo* and *Paste "Date Modified"*, checking the timestamps after each but the second *Undo*; a missing path, which must exit with 1. With `tscpw.exe`: *Copy*, which must exit with 0 and copy. Then `-i` and `-b`, checking the `Icon` and the *Copy* command under `HKEY_CLASSES_ROOT\*\shell\TimestampCopy`, and `-u`, checking that the key and the clipboard folder are gone. GitHub's Windows runners run as administrator, which `-i` and `-u` need. The step has a time-out of 5 minutes, since a failing `tscpw.exe` would show a message box nobody closes.
+- **Smoke test**: runs the published executables the way the context menu does, against files in the runner's temporary folder. With `tscp.exe`: the help; *Copy*, then, each with `-y`, *Paste*, *Undo*, *Paste "Date Created"*, *Undo* and *Paste "Date Modified"*, checking the timestamps after each but the second *Undo*; a missing path, which must exit with 1. With `tscpw.exe`: *Copy*, which must exit with 0 and copy. Then `tscp.exe -i` and `-b`, checking the `Icon` and the *Copy* command under `HKEY_CLASSES_ROOT\*\shell\TimestampCopy`, and `-u`, checking that the key and the clipboard folder are gone; then the same with `tscpw.exe -i` and `-u`, which must exit with 0. GitHub's Windows runners run as administrator, which `-i` and `-u` need. The step has a time-out of 5 minutes, since a failing `tscpw.exe` would show a message box nobody closes.
 - It uploads `publish/win-x64` as the artifact `TimestampCopy_v<version>_win-x64`.
 
 Both workflows pin their actions by commit hash.
@@ -84,14 +84,15 @@ Both workflows pin their actions by commit hash.
 ## Two executables
 
 - **`tscp.exe`** (`src/tscp`, `OutputType` `Exe`): a console program. It installs and uninstalls the context menu entries, shows the help, the version and the menu, and runs the five actions from a terminal and in Standalone Mode.
-- **`tscpw.exe`** (`src/tscpw`, `OutputType` `WinExe`): the same five actions with no console at all, for Background Mode.
+- **`tscpw.exe`** (`src/tscpw`, `OutputType` `WinExe`): the same five actions with no console at all, for Background Mode. It installs and uninstalls as well.
 
 Whether a program gets a console is a bit in its PE header, fixed when it is linked, not chosen when it runs. A console program started from Explorer has its console window created before `Main` runs, so no code of its own can keep the window from flashing up; a `WinExe` has no console at all, as the comment in `tscpw.csproj` says. So it takes two executables to have both, for the same reason Windows ships both `python.exe` and `pythonw.exe`. It also does away with the `conhost.exe --headless` prefix the 2.x script needed for Background Mode.
 
 Both `Main`s are one line, `Host.Run(argv, background)`, with `background` false in `tscp` and true in `tscpw`; everything else is shared. With `background` true:
 
 - The mode is `Background`, whatever `-m` says: `Host.Run` builds the `Options` with `Quiet` set and `ScriptMode.Background`. So nothing is printed, and a paste never asks (`Options.AutoConfirm`).
-- Help, the version, installing, uninstalling and the menu are refused: `Host.NotSupported` reports e.g. `-Install (-i) is not available in background mode. Use tscp.exe.`, or without any action `No action given. is not available in background mode. Use tscp.exe.`, and the exit code is 2.
+- Help, the version and the menu are refused: `Host.NotSupported` reports e.g. `-Help (-h) is not available in background mode. Use tscp.exe.`, or without any action `No action given. is not available in background mode. Use tscp.exe.`, and the exit code is 2.
+- Installing and uninstalling work as in `tscp`, but print nothing, since there is no console, and report a guard, e.g. missing administrator rights, in a message box.
 - Every message is a message box (`Host.Report`), also with `-q`.
 
 ## Command line
@@ -104,7 +105,7 @@ Both `Main`s are one line, `Host.Run(argv, background)`, with `background` false
 - `Validate` refuses two of `-i`, `-b` and `-u` together, and two of the five actions (`-c`, `-p`, `-pc`, `-pm`, `-z`). Other combinations aren't errors: the first in the order below wins.
 - `-m` (`-ScriptMode`) takes `Terminal`, `Standalone` or `Background`, in any case. The help leaves it out: it is for the commands the installer writes, see [Context menu](#context-menu).
 
-**The order.** `Host.Execute` does the first of these that applies: report a parse error; in `tscp` only, show the help, print the version, install, install in Background Mode or uninstall; run *Copy*, *Paste*, *Paste "Date Created"*, *Paste "Date Modified"* or *Undo*; with none of them, show the menu in `tscp`, or refuse in `tscpw` (`NotSupported`).
+**The order.** `Host.Execute` does the first of these that applies: report a parse error; in `tscp` only, show the help or print the version; install, install in Background Mode or uninstall; run *Copy*, *Paste*, *Paste "Date Created"*, *Paste "Date Modified"* or *Undo*; with none of them, show the menu in `tscp`, or refuse in `tscpw` (`NotSupported`).
 
 **Exit codes**, the constants in `Host`:
 
@@ -189,7 +190,7 @@ The number in each key orders the submenu, since Explorer sorts the items by the
 
 More on them:
 
-- `<folder>` is the folder of the running `tscp.exe` (`AppContext.BaseDirectory`, in `Constants.ExePath` and `Constants.ExePathBackground`). The installer registers wherever the zip was unzipped, hence the README's advice to unzip it somewhere permanent, and Background Mode needs `tscpw.exe` next to `tscp.exe`.
+- `<folder>` is the folder of the running executable, `tscp.exe` or `tscpw.exe` (`AppContext.BaseDirectory`, in `Constants.ExePath` and `Constants.ExePathBackground`). The installer registers wherever the zip was unzipped, hence the README's advice to unzip it somewhere permanent, and Background Mode needs `tscpw.exe` next to `tscp.exe`.
 - The executable's path is quoted, so a folder with spaces, e.g. in `C:\Program Files`, works, and so is `%1`: unquoted, every path with a space in it would break.
 - Installing again overwrites the values, which is how `-b` after `-i`, or `-i` after `-b`, switches the mode. Installing also creates the clipboard folder.
 - Uninstalling deletes the three keys with everything under them, and the clipboard folder (`Constants.AppDataPath`).
@@ -214,7 +215,7 @@ dotnet test tests/TimestampCopy.Tests/TimestampCopy.Tests.csproj
 | `OptionsTests` | `AutoConfirm`: only with `-y`, always in Background Mode, not with `-q` alone |
 | `UiTests` | The question: only `y` or `Y` applies, anything else and the end of the input cancel, a BOM is stripped, its wording; `HighlightDiff`'s two lines, its separators, an unchanged value, the label; color not changing the text; a blank line; no pause in Terminal and Background Mode |
 
-The tests leave out `Host` (the dispatch, the exit codes, reporting), `Actions`, `Menu`, `Help`, writing the registry and the message box. The Build workflow's smoke test covers part of that on the runner, see [Building](#building): each action on real files, a guard's exit code, `tscpw.exe -c`, and installing and uninstalling in its registry. The rest is tested by hand.
+The tests leave out `Host` (the dispatch, the exit codes, reporting), `Actions`, `Menu`, `Help`, writing the registry and the message box. The Build workflow's smoke test covers part of that on the runner, see [Building](#building): each action on real files, a guard's exit code, `tscpw.exe -c`, and installing and uninstalling in its registry, with `tscp.exe` and with `tscpw.exe`. The rest is tested by hand.
 
 ### Manual tests
 
@@ -224,7 +225,8 @@ What neither covers, worth checking on a real computer before a release:
 - The same in Background Mode, installed with `tscp.exe -b`: no window flashes up, and pastes apply without asking.
 - *Undo* twice on the same file flips between the old and the new timestamps; *Undo* from the menu of another file restores the one pasted to.
 - The errors, in the console and in Background Mode's message box: a paste before any *Copy*, *Undo* before any paste, *Undo* after the file pasted to was deleted; and `tscp.exe -i` without administrator rights.
-- `tscpw.exe -i` and `tscpw.exe` without parameters: a message box, and exit code 2.
+- `tscpw.exe -v` and `tscpw.exe` without parameters: a message box, and exit code 2.
+- `tscpw.exe -i` without administrator rights: a message box, and exit code 1; from an elevated terminal, `tscpw.exe -i`, `-b` and `-u` install and uninstall as `tscp.exe` does, with nothing shown.
 - The menu, `tscp.exe` without parameters: each option, an unknown one, and `q`.
 - A zip downloaded from a release: SmartScreen's warning, and the menu after unzipping it to a folder with a space in its path.
 - An upgrade from 2.1.0: timestamps copied with it can be pasted after `tscp.exe -i`, and the menu runs `tscp.exe`.

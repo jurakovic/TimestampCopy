@@ -23,7 +23,7 @@
     },
     "guard: unsupported action (message box, exit 2)": {
       "commandName": "Project",
-      "commandLineArgs": "-i",
+      "commandLineArgs": "-v",
       "workingDirectory": "..\\..\\"
     }
   }
