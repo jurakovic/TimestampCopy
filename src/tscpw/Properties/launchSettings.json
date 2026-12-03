@@ -1,6 +1,10 @@
 {
-  "//": "tscpw has no console: success is silent and every failure is a message box. Breakpoints are the only way to watch it work. Background mode never prompts, so the paste profiles apply immediately.",
+  "//": "tscpw has no console: success is silent and every failure is a message box. Breakpoints are the only way to watch it work. Background mode never prompts, so the paste profiles apply immediately. Without arguments it shows the install form, its one window besides the message boxes.",
   "profiles": {
+    "install form (no arguments)": {
+      "commandName": "Project",
+      "workingDirectory": "..\\..\\"
+    },
     "copy (file)": {
       "commandName": "Project",
       "commandLineArgs": "-c \"scratch\\sample.txt\"",
@@ -16,6 +20,11 @@
       "commandLineArgs": "-z",
       "workingDirectory": "..\\..\\"
     },
+    "install (message box unless run as Administrator)": {
+      "commandName": "Project",
+      "commandLineArgs": "-i",
+      "workingDirectory": "..\\..\\"
+    },
     "guard: missing path (message box)": {
       "commandName": "Project",
       "commandLineArgs": "-c \"scratch\\does-not-exist.txt\"",
@@ -23,7 +32,7 @@
     },
     "guard: unsupported action (message box, exit 2)": {
       "commandName": "Project",
-      "commandLineArgs": "-i",
+      "commandLineArgs": "-v",
       "workingDirectory": "..\\..\\"
     }
   }

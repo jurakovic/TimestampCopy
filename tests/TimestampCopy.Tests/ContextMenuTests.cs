@@ -2,9 +2,10 @@ namespace TimestampCopy.Tests;
 
 /// <summary>
 /// Pins the strings written to HKEY_CLASSES_ROOT. Nothing here touches the registry - only
-/// <see cref="ContextMenu.Command"/> and the tables it is driven from, which is the part that
-/// fails silently: a misplaced quote produces a menu item that does nothing when clicked, with
-/// no error anywhere.
+/// <see cref="ContextMenu.Command"/>, the tables it is driven from and
+/// <see cref="ContextMenu.InstallationOf"/>, which reads such a command back for the install
+/// form. The commands are the part that fails silently: a misplaced quote produces a menu item
+/// that does nothing when clicked, with no error anywhere.
 /// <para>
 /// The expected values are built from <see cref="Constants.ExePath"/> rather than hardcoded,
 /// because the installer deliberately registers wherever the folder happens to sit.
@@ -119,6 +120,50 @@ public class ContextMenuTests
 			}
 		}
 	}
+
+	[Fact]
+	public void The_installation_is_read_back_from_the_commands_the_installer_writes()
+	{
+		// What the install form shows: the mode and the folder the menu runs from
+		string folder = Path.GetDirectoryName(Exe)!;
+
+		Assert.Equal(new Installation(ScriptMode.Standalone, folder),
+			ContextMenu.InstallationOf(Command(ScriptMode.Standalone, "-c", true)));
+		Assert.Equal(new Installation(ScriptMode.Standalone, folder),
+			ContextMenu.InstallationOf(Command(ScriptMode.Terminal, "-c", true)));
+		Assert.Equal(new Installation(ScriptMode.Background, folder),
+			ContextMenu.InstallationOf(Command(ScriptMode.Background, "-c", true)));
+	}
+
+	[Fact]
+	public void The_installation_keeps_spaces_in_its_folder_and_ignores_the_case_of_the_exe()
+	{
+		string folder = Path.Combine(Path.GetTempPath(), "Timestamp Copy");
+
+		Assert.Equal(new Installation(ScriptMode.Background, folder),
+			ContextMenu.InstallationOf($"\"{Path.Combine(folder, "TSCPW.EXE")}\" -c \"%1\""));
+		Assert.Equal(new Installation(ScriptMode.Standalone, folder),
+			ContextMenu.InstallationOf($"\"{Path.Combine(folder, "tscp.exe")}\" -m Standalone -z"));
+	}
+
+	[Fact]
+	public void No_command_is_no_installation() =>
+		Assert.Null(ContextMenu.InstallationOf(null));
+
+	// The start of the Copy command 2.x wrote: its script, run by powershell
+	private const string Script =
+		"powershell -ExecutionPolicy ByPass -NoProfile -Command \"& 'C:\\Tools\\TimestampCopy.ps1'";
+
+	[Theory]
+	// 2.x's, in Standalone Mode, and in Background Mode behind conhost.exe --headless
+	[InlineData(Script + " -ScriptMode 'Standalone' -Copy '%1'\"")]
+	[InlineData("conhost.exe --headless " + Script + " -ScriptMode 'Background' -Copy '%1'\"")]
+	[InlineData("")]
+	[InlineData("tscp.exe -c \"%1\"")]
+	[InlineData("\"tscp.exe -c %1")]
+	[InlineData("\"tscp.exe\" -c \"%1\"")]
+	public void Any_other_command_is_an_earlier_versions(string command) =>
+		Assert.Equal(Installation.Earlier, ContextMenu.InstallationOf(command));
 
 	private static string Command(ScriptMode mode, string flag, bool path) =>
 		ContextMenu.Command(mode, flag, path);

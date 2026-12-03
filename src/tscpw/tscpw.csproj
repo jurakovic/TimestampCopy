@@ -9,6 +9,10 @@
     <AssemblyName>tscpw</AssemblyName>
     <RootNamespace>TimestampCopy.Cli</RootNamespace>
     <ApplicationIcon>..\..\tscp.ico</ApplicationIcon>
+    <!-- Replaces the SDK's default manifest, for the install form: version 6 of the common
+         controls, which has the task dialog, and per-monitor DPI awareness, so it isn't
+         blurry when scaled. Native AOT copies it into the exe with the icon. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Compiles to one native executable with no .NET runtime next to it -->
     <PublishAot>true</PublishAot>
   </PropertyGroup>

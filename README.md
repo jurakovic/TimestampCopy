@@ -90,19 +90,21 @@ There is nothing else to install. The executables are native – no .NET runtime
 
 1. Download `TimestampCopy_v<version>_win-x64.zip` from the [latest release](https://github.com/jurakovic/TimestampCopy/releases/latest).
 2. Unzip it somewhere permanent. The installer registers the path you unzipped it to, so pick a location you will not move afterwards. Keep `tscp.exe` and `tscpw.exe` together – Background Mode runs `tscpw.exe` from the same folder.
-3. Open an elevated terminal ('Run as Administrator') in that folder and install the context menu entries.
+3. Double-click `tscpw.exe` and choose *Install*, or *Install (Background Mode)* for no terminal window at all. Windows asks for administrator rights first.
+
+	Or open an elevated terminal ('Run as Administrator') in that folder and install the context menu entries
 
 	```text
 	tscp.exe -i
 	```
 
-	or install it in Background Mode (no terminal window at all)
+	or install them in Background Mode
 
 	```text
 	tscp.exe -b
 	```
 
-To remove the context menu entries and the stored clipboard data:
+The window of `tscpw.exe` says whether the context menu entries are installed, and in which mode or by an earlier version. To remove them and the stored clipboard data, choose *Uninstall* there, or run:
 
 ```text
 tscp.exe -u
@@ -110,7 +112,7 @@ tscp.exe -u
 
 > Because the release is downloaded from the internet and not code-signed, Windows SmartScreen may warn the first time you run it. Choose *More info* → *Run anyway*.
 
-To move the installation elsewhere, run `tscp.exe -u`, move the folder, then run `tscp.exe -i` again from the new location.
+To move the installation elsewhere, move the folder, then double-click `tscpw.exe` in the new location and choose *Install* (until then, its window says that the context menu still runs from the old one), or run `tscp.exe -i` there. Installing again moves the entries; uninstalling first isn't needed, and would also delete the copied timestamps.
 
 - Releases marked as pre-release are previews of the next version.
 - `checksums.txt` in each release has the SHA-256 checksum of the zip.
@@ -171,9 +173,9 @@ Run from a terminal, it prints to that terminal and doesn't wait for a key at th
 
 Exit codes are `0` on success, also when a paste is canceled at the question, `1` when an operation was refused (path missing, clipboard empty or corrupted, not running as Administrator), failed (e.g. the timestamps could not be written) or the parameters were invalid, and `2` for a request the executable does not handle.
 
-`tscpw.exe`, the executable of Background Mode, takes the same parameters, but runs only the five actions (`-c`, `-p`, `-pc`, `-pm` and `-z`): it prints nothing, applies without asking and shows errors in a message box. Asked for help, the version, an installation or uninstallation, or for no action at all, it shows a message box that this is not available in Background Mode and exits with `2`.
+`tscpw.exe`, the executable of Background Mode, takes the same parameters, but runs only the five actions (`-c`, `-p`, `-pc`, `-pm` and `-z`) and installs and uninstalls (`-i`, `-b` and `-u`): it prints nothing, applies without asking and shows errors in a message box. Asked for help or the version, it shows a message box that this is not available in Background Mode and exits with `2`.
 
-It can also be run without any argument, which will show the install/uninstall menu:
+`tscp.exe` can also be run without any argument, which will show the install/uninstall menu:
 
 ```text
 Timestamp Copy (3.0.0)
@@ -187,6 +189,8 @@ Timestamp Copy (3.0.0)
 
 Choose option:
 ```
+
+`tscpw.exe` without any argument, e.g. double-clicked in File Explorer, shows the same choices in a small window, see [Installation](#installation), with Alt and the same letters as shortcuts. Its *Help* opens the documentation in the browser, and *Close* or Esc take the place of *Quit*.
 
 ## Limitations
 

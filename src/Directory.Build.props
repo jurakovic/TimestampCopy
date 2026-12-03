@@ -6,7 +6,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- Required by the LibraryImport source generator (MessageBoxW) -->
+    <!-- Required by the LibraryImport source generator (MessageBoxW, TaskDialogIndirect) and
+         by the pointers the install form hands to TaskDialogIndirect -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
