@@ -5,8 +5,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Lets the tests reach the registry command builder and the clipboard readers without
-         going through the real HKEY_CLASSES_ROOT or the real %LOCALAPPDATA%. -->
+    <!-- Lets the tests reach the registry command builder and its reader, the clipboard readers
+         and the install form's choices, footer and structs without going through the real
+         HKEY_CLASSES_ROOT, the real %LOCALAPPDATA% or a window. -->
     <InternalsVisibleTo Include="TimestampCopy.Tests" />
   </ItemGroup>
 

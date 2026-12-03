@@ -104,7 +104,7 @@ There is nothing else to install. The executables are native – no .NET runtime
 	tscp.exe -b
 	```
 
-The window of `tscpw.exe` says whether the context menu entries are installed, and in which mode. To remove them and the stored clipboard data, choose *Uninstall* there, or run:
+The window of `tscpw.exe` says whether the context menu entries are installed, and in which mode or by an earlier version. To remove them and the stored clipboard data, choose *Uninstall* there, or run:
 
 ```text
 tscp.exe -u

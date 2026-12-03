@@ -94,7 +94,8 @@ public static class ContextMenu
 
 	/// <summary>
 	/// Where the installed context menu points, read from the command of its Copy item for files,
-	/// which every user can read; null when it isn't installed.
+	/// which every user can read; null when it isn't installed, and
+	/// <see cref="Installation.Earlier"/> when an earlier version installed it.
 	/// </summary>
 	public static Installation? Installed()
 	{
@@ -106,21 +107,25 @@ public static class ContextMenu
 
 	/// <summary>
 	/// Reads a command <see cref="Command"/> wrote: the quoted path of the executable comes first,
-	/// tscpw.exe in Background Mode and tscp.exe otherwise. Null for anything else.
+	/// tscpw.exe in Background Mode and tscp.exe otherwise. Null for no command, and
+	/// <see cref="Installation.Earlier"/> for any other, such as 2.x's, which run powershell.
 	/// </summary>
 	internal static Installation? InstallationOf(string? command)
 	{
-		if (command is null || !command.StartsWith('"'))
+		if (command is null)
 			return null;
+
+		if (!command.StartsWith('"'))
+			return Installation.Earlier;
 
 		int end = command.IndexOf('"', 1);
 		if (end < 0)
-			return null;
+			return Installation.Earlier;
 
 		string exe = command[1..end];
 		string? folder = Path.GetDirectoryName(exe);
 		if (string.IsNullOrEmpty(folder))
-			return null;
+			return Installation.Earlier;
 
 		ScriptMode mode = string.Equals(Path.GetFileName(exe), "tscpw.exe",
 			StringComparison.OrdinalIgnoreCase)

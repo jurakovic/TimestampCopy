@@ -37,4 +37,12 @@ public class InstallationTests
 		Assert.False(installation.IsIn(Path.Combine(Folder, "Sub")));
 		Assert.False(installation.IsIn(Path.GetTempPath()));
 	}
+
+	[Fact]
+	public void An_earlier_version_runs_from_no_folder()
+	{
+		Assert.True(Installation.Earlier.IsEarlier);
+		Assert.False(Installation.Earlier.IsIn(Folder));
+		Assert.False(new Installation(ScriptMode.Standalone, Folder).IsEarlier);
+	}
 }

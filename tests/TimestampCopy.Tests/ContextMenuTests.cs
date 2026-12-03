@@ -2,13 +2,10 @@ namespace TimestampCopy.Tests;
 
 /// <summary>
 /// Pins the strings written to HKEY_CLASSES_ROOT. Nothing here touches the registry - only
-/// <see cref="ContextMenu.Command"/> and the tables it is driven from, which is the part that
-/// fails silently: a misplaced quote produces a menu item that does nothing when clicked, with
-/// no error anywhere.
-/// <para>
-/// It also pins how such a command is read back, <see cref="ContextMenu.InstallationOf"/>: the
-/// mode and folder the install form shows for the installed menu.
-/// </para>
+/// <see cref="ContextMenu.Command"/>, the tables it is driven from and
+/// <see cref="ContextMenu.InstallationOf"/>, which reads such a command back for the install
+/// form. The commands are the part that fails silently: a misplaced quote produces a menu item
+/// that does nothing when clicked, with no error anywhere.
 /// <para>
 /// The expected values are built from <see cref="Constants.ExePath"/> rather than hardcoded,
 /// because the installer deliberately registers wherever the folder happens to sit.
@@ -149,14 +146,24 @@ public class ContextMenuTests
 			ContextMenu.InstallationOf($"\"{Path.Combine(folder, "tscp.exe")}\" -m Standalone -z"));
 	}
 
+	[Fact]
+	public void No_command_is_no_installation() =>
+		Assert.Null(ContextMenu.InstallationOf(null));
+
+	// The start of the Copy command 2.x wrote: its script, run by powershell
+	private const string Script =
+		"powershell -ExecutionPolicy ByPass -NoProfile -Command \"& 'C:\\Tools\\TimestampCopy.ps1'";
+
 	[Theory]
-	[InlineData(null)]
+	// 2.x's, in Standalone Mode, and in Background Mode behind conhost.exe --headless
+	[InlineData(Script + " -ScriptMode 'Standalone' -Copy '%1'\"")]
+	[InlineData("conhost.exe --headless " + Script + " -ScriptMode 'Background' -Copy '%1'\"")]
 	[InlineData("")]
 	[InlineData("tscp.exe -c \"%1\"")]
 	[InlineData("\"tscp.exe -c %1")]
 	[InlineData("\"tscp.exe\" -c \"%1\"")]
-	public void Anything_else_is_no_installation(string? command) =>
-		Assert.Null(ContextMenu.InstallationOf(command));
+	public void Any_other_command_is_an_earlier_versions(string command) =>
+		Assert.Equal(Installation.Earlier, ContextMenu.InstallationOf(command));
 
 	private static string Command(ScriptMode mode, string flag, bool path) =>
 		ContextMenu.Command(mode, flag, path);

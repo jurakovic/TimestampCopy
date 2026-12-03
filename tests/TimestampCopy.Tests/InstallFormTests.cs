@@ -57,6 +57,14 @@ public class InstallFormTests
 		Assert.Equal(InstallForm.TdInformationIcon, InstallForm.StateIcon(null, Here));
 	}
 
+	[Fact]
+	public void Installed_by_an_earlier_version_with_a_warning()
+	{
+		Assert.Equal("Installed by an earlier version. Installing again updates it.",
+			InstallForm.StateText(Installation.Earlier, Here));
+		Assert.Equal(InstallForm.TdWarningIcon, InstallForm.StateIcon(Installation.Earlier, Here));
+	}
+
 	[Theory]
 	[InlineData(ScriptMode.Standalone, "Installed")]
 	[InlineData(ScriptMode.Background, "Installed (Background Mode)")]

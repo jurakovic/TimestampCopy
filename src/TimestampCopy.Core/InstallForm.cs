@@ -119,6 +119,10 @@ public static unsafe partial class InstallForm
 		if (installed is not Installation installation)
 			return "Not installed";
 
+		// Its commands run 2.x's script; installing rewrites them, as below
+		if (installation.IsEarlier)
+			return "Installed by an earlier version. Installing again updates it.";
+
 		string state = installation.Mode == ScriptMode.Background
 			? "Installed (Background Mode)"
 			: "Installed";
@@ -130,7 +134,8 @@ public static unsafe partial class InstallForm
 	}
 
 	/// <summary>
-	/// A warning when the menu runs from another folder, which may no longer exist.
+	/// A warning when the menu runs from another folder, which may no longer exist, or runs an
+	/// earlier version.
 	/// </summary>
 	internal static nint StateIcon(Installation? installed, string folder) =>
 		installed is Installation installation && !installation.IsIn(folder)
